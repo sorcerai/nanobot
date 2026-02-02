@@ -37,6 +37,9 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # Environment
 dotenvy = "0.15"
 
+# Async trait
+async-trait = "0.1"
+
 # Async channels
 async-channel = "2.0"
 
