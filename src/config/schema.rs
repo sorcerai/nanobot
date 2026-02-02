@@ -20,9 +20,12 @@ pub struct ProvidersConfig {
     pub anthropic: Option<ProviderConfig>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub openrouter: Option<ProviderConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zai: Option<ProviderConfig>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub struct ProviderConfig {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_key: Option<String>,
@@ -38,17 +41,35 @@ pub struct AgentsConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AgentDefaults {
+    #[serde(default = "default_model")]
     pub model: String,
+    #[serde(default = "default_workspace")]
     pub workspace: PathBuf,
+    #[serde(default = "default_max_iterations")]
     pub max_tool_iterations: usize,
+}
+
+fn default_model() -> String {
+    "gpt-4o".to_string()
+}
+
+fn default_workspace() -> PathBuf {
+    dirs::home_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join(".nanobot")
+        .join("workspace")
+}
+
+fn default_max_iterations() -> usize {
+    20
 }
 
 impl Default for AgentDefaults {
     fn default() -> Self {
         Self {
-            model: "gpt-4o".to_string(),
-            workspace: PathBuf::from("workspace"),
-            max_tool_iterations: 20,
+            model: default_model(),
+            workspace: default_workspace(),
+            max_tool_iterations: default_max_iterations(),
         }
     }
 }
@@ -63,6 +84,11 @@ impl Config {
     /// Get API key from providers or environment
     pub fn get_api_key(&self) -> Option<String> {
         // Check providers in priority order
+        if let Some(ref p) = self.providers.zai {
+            if let Some(ref key) = p.api_key {
+                return Some(key.clone());
+            }
+        }
         if let Some(ref p) = self.providers.openai {
             if let Some(ref key) = p.api_key {
                 return Some(key.clone());
@@ -86,6 +112,11 @@ impl Config {
 
     /// Get API base URL
     pub fn get_api_base(&self) -> String {
+        if let Some(ref p) = self.providers.zai {
+            if let Some(ref base) = p.api_base {
+                return base.clone();
+            }
+        }
         if let Some(ref p) = self.providers.openai {
             if let Some(ref base) = p.api_base {
                 return base.clone();

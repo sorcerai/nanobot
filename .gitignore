@@ -1,1 +1,21 @@
-/target
+# Build artifacts
+/target/
+Cargo.lock
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets - never commit
+.env
+*.pem
+*.key
+
+# Local config with API keys
+config.json

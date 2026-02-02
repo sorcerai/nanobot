@@ -1,0 +1,21 @@
+{
+  "providers": {
+    "openai": {
+      "apiKey": "sk-your-openai-key",
+      "apiBase": "https://api.openai.com/v1"
+    },
+    "zai": {
+      "apiKey": "your-zai-key",
+      "apiBase": "https://api.z.ai/api/coding/paas/v4"
+    },
+    "openrouter": {
+      "apiKey": "sk-or-your-key",
+      "apiBase": "https://openrouter.ai/api/v1"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": "gpt-4o"
+    }
+  }
+}
