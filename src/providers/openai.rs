@@ -1,4 +1,4 @@
-use super::{Provider, Message, Tool, LLMResponse, ToolCall, Usage};
+use super::{Provider, Message, LLMResponse, ToolCall, Usage};
 use async_trait::async_trait;
 use anyhow::{Result, Context};
 use serde::{Deserialize, Serialize};
@@ -28,7 +28,7 @@ struct OpenAIChatRequest<'a> {
     model: &'a str,
     messages: Vec<OpenAIMessage>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    tools: Option<Vec<Tool>>,
+    tools: Option<Vec<serde_json::Value>>,
 }
 
 #[derive(Serialize)]
@@ -76,7 +76,7 @@ struct OpenAIMessageResponse {
 
 #[async_trait]
 impl Provider for OpenAIProvider {
-    async fn chat(&self, messages: Vec<Message>, tools: Option<Vec<Tool>>) -> Result<LLMResponse> {
+    async fn chat(&self, messages: Vec<Message>, tools: Option<Vec<serde_json::Value>>) -> Result<LLMResponse> {
         let url = format!("{}/chat/completions", self.base_url.trim_end_matches('/'));
 
         // Convert messages

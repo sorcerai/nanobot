@@ -3,7 +3,7 @@ use std::env;
 use std::path::PathBuf;
 use crate::config::schema::{Config, ProviderConfig};
 
-pub fn load() -> Result<Config> {
+pub fn load_config() -> Result<Config> {
     // Load .env file if it exists
     dotenvy::dotenv().ok();
 
